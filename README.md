@@ -10,10 +10,12 @@
 ```powershell
 cd sowon
 windres resource.rc -O coff -o resource.o
-gcc src\main.c resource.o -o sowon.exe -Isrc -Ithirdparty -Ibuild -lopengl32 -lgdi32 -luser32 -lshell32 -lole32 -ladvapi32 -std=c99 -mwindows
+gcc src\main.c resource.o -o sowon.exe -Isrc -Ithirdparty -Ibuild -DPENGER -lopengl32 -lgdi32 -luser32 -lshell32 -lole32 -ladvapi32 -std=c99 -mwindows
 ```
 
 > 如果 `build\digits.h` 不存在，先生成：`gcc src\png2c.c -o build\png2c.exe -Ithirdparty && .\build\png2c.exe .\assets\digits.png digits > build\digits.h`
+>
+> 企鹅动画同理：`.\build\png2c.exe .\assets\penger_walk_sheet.png penger > build\penger_walk_sheet.h`（注意 `-DPENGER` 必须带上，否则企鹅代码不会被编译）
 
 ## 使用
 
