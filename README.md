@@ -1,5 +1,9 @@
 # sowon (Windows 定制版 只是为了自己用方便 最好的还是tsoding的原版！！！！)
 
+# Sowon
+
+![demo](./demo.gif)
+
 基于 [Tsoding/sowon](https://github.com/tsoding/sowon) 的手绘抖动风格时钟/倒计时，
 增加了无边框窗口、托盘常驻、自绘窗口按钮等 Windows 桌面小组件功能。
 

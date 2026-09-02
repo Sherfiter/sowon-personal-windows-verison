@@ -78,6 +78,7 @@ typedef struct {
     size_t wiggle_index;
     float wiggle_cooldown;
     float user_scale;
+    time_t last_wall_second;
     char prev_title[TITLE_CAP];
 } State;
 
@@ -133,17 +134,13 @@ void state_update(State *state, float dt)
             }
         } break;
         case MODE_CLOCK: {
-            float displayed_time_prev = state->displayed_time;
             time_t t = time(NULL);
-            struct tm *tm = localtime(&t);
-            state->displayed_time = tm->tm_sec + tm->tm_min  * 60.0f + tm->tm_hour * 60.0f * 60.0f;
-            if (state->displayed_time <= displayed_time_prev) {
-                // same second, keep previous count and add subsecond resolution for penger
-                if (floorf(displayed_time_prev) == floorf(displayed_time_prev+dt)) { // check for no newsecond shenaningans from dt
-                    state->displayed_time = displayed_time_prev + dt;
-                } else {
-                    state->displayed_time = displayed_time_prev;
-                }
+            if (t != state->last_wall_second) {
+                state->last_wall_second = t;
+                struct tm *tm = localtime(&t);
+                state->displayed_time = tm->tm_sec + tm->tm_min  * 60.0f + tm->tm_hour * 60.0f * 60.0f;
+            } else {
+                state->displayed_time += dt;
             }
         } break;
         }

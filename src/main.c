@@ -312,6 +312,7 @@ static void set_mode(int mode, float cd_seconds) {
     }
     s->mode = mode;      /* MODE_CLOCK 的 displayed_time 由 state_update 从系统时间刷新 */
     s->paused = 0;
+    s->last_wall_second = 0;   /* 进入时钟模式时强制下一帧对齐系统时间 */
     s->prev_title[0] = 0;   /* 强制刷新标题 */
 }
 
