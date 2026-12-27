@@ -20,6 +20,9 @@ gcc src\main.c resource.o -o sowon.exe -Isrc -Ithirdparty -Ibuild -DPENGER -lope
 > 如果 `build\digits.h` 不存在，先生成：`gcc src\png2c.c -o build\png2c.exe -Ithirdparty && .\build\png2c.exe .\assets\digits.png digits > build\digits.h`
 >
 > 企鹅动画同理：`.\build\png2c.exe .\assets\penger_walk_sheet.png penger > build\penger_walk_sheet.h`（注意 `-DPENGER` 必须带上，否则企鹅代码不会被编译）
+>
+> ⚠️ 上面两条带 `>` 重定向的命令请在 **cmd** 里执行（或用 `cmd /c "...\png2c.exe ... > build\xxx.h"` 包一层）。
+> Windows PowerShell 的 `>` 会把输出保存成 UTF-16, gcc 读不了这种编码的 `digits.h`, 会刷几十万条「程序中有游离的 '\377'」错误然后失败。
 
 ## 使用
 
