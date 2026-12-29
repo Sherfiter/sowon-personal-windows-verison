@@ -24,25 +24,49 @@ gcc src\main.c resource.o -o sowon.exe -Isrc -Ithirdparty -Ibuild -DPENGER -lope
 > ⚠️ 上面两条带 `>` 重定向的命令请在 **cmd** 里执行（或用 `cmd /c "...\png2c.exe ... > build\xxx.h"` 包一层）。
 > Windows PowerShell 的 `>` 会把输出保存成 UTF-16, gcc 读不了这种编码的 `digits.h`, 会刷几十万条「程序中有游离的 '\377'」错误然后失败。
 
-## 在 Linux 上编译与打包 (Arch / Debian)
+## 在 Linux 上使用与打包 (Arch / Debian)
 
 Linux 下使用系统自带的窗口装饰（可正常拖动、缩放、关闭），没有 Windows 版的自绘标题栏按钮和系统托盘；其余功能（手绘数字、企鹅动画、时钟/秒表/倒计时、快捷键 `T`/`C`/`S`、`F11` 全屏等）保持一致。
 
-### 依赖
+### 下载安装（推荐）
 
-Arch：
+安装包发布在 [Releases](https://github.com/Sherfiter/sowon-personal-windows-verison/releases) 页面，按你的发行版下载对应文件即可。
+
+**Arch Linux**：下载 `sowon-personal-<版本>-x86_64.pkg.tar.zst`
+
+```bash
+sudo pacman -U ./sowon-personal-*.pkg.tar.zst
+```
+
+**Debian / Ubuntu**：下载 `sowon-personal_<版本>_amd64.deb`
+
+```bash
+sudo apt install ./sowon-personal_*.deb
+# 或： sudo dpkg -i sowon-personal_*.deb
+```
+
+包名 `sowon-personal`，安装后可在应用菜单里找到 “sowon 时钟”，或在终端直接执行 `sowon`：
+
+```bash
+sowon            # 正计时秒表
+sowon 25m        # 25 分钟倒计时
+sowon clock      # 时钟模式
+sowon -p 10m     # 启动即暂停
+```
+
+### 从源码编译运行
+
+Arch 依赖：
 
 ```bash
 sudo pacman -S --needed base-devel libx11 libxrandr libglvnd mesa
 ```
 
-Debian / Ubuntu：
+Debian / Ubuntu 依赖：
 
 ```bash
 sudo apt install build-essential libx11-dev libxrandr-dev libgl-dev libglx-dev libxcursor-dev libxi-dev
 ```
-
-### 直接编译运行
 
 ```bash
 make
@@ -54,16 +78,16 @@ make
 sudo make install PREFIX=/usr
 ```
 
-### 构建 Arch 包（`.pkg.tar.zst`）
+### 自己构建安装包
+
+Arch 包（`.pkg.tar.zst`）：
 
 ```bash
 ./packaging/build-arch.sh
 sudo pacman -U dist/sowon-personal-0.1.0-1-x86_64.pkg.tar.zst
 ```
 
-包名 `sowon-personal`，安装后可在应用菜单里找到 “sowon 时钟”，或直接执行 `sowon`。
-
-### 构建 Debian / Ubuntu 包（`.deb`）
+Debian / Ubuntu 包（`.deb`）：
 
 ```bash
 ./packaging/build-deb.sh
