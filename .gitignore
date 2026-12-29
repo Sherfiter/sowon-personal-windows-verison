@@ -3,10 +3,22 @@
 *.o
 *.obj
 build/
+sowon
+dist/
+*.pkg.tar.zst
+*.deb
 
-# ===== 非 Windows 平台不需要的(上游原版文件, 保留在仓库但与 Windows 无关) =====
-# man 手册(Linux/macOS make install 用, Windows 编译不涉及)
-docs/
+# arch makepkg 工作目录
+packaging/arch/src/
+packaging/arch/pkg/
+
+# debhelper / dpkg-buildpackage 中间产物
+debian/.debhelper/
+debian/files
+debian/debhelper-build-stamp
+debian/tmp/
+debian/sowon-personal/
+debian/sowon-personal.substvars
 
 # ===== 工具脚本 =====
 # 图标生成脚本(一次性工具, 产物 clock.ico 已入库)

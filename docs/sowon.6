@@ -1,0 +1,61 @@
+.Dd December 29, 2026
+.Dt SOWON 6
+.Os AUXILIARY
+.Sh NAME
+.Nm sowon
+.Nd hand-drawn jittery style clock, stopwatch and countdown
+.Sh SYNOPSIS
+.Nm
+.Op Fl pe
+.Op Ar seconds | Ar clock
+.Sh DESCRIPTION
+.Nm
+is a graphical countdown/timer program.
+With no arguments provided, it starts in ascending mode. With an amount of
+seconds provided, it starts in descending mode. Accepts human readable time
+intervals (1h23m54s). Clock starts it in clock mode, that displays
+the current time.
+.br
+On Windows the window is borderless, has custom title bar buttons and stays
+in the system tray when closed. On Linux and macOS a normal decorated window
+is used.
+.Sh OPTIONS
+.Bl -tag -width indent
+.It Fl p
+start in paused state
+.It Fl e
+exit the application when the countdown ends
+.El
+.Sh KEY BINDINGS
+.Bl -tag -width indent
+.It SPACE
+Toggle pause
+.It T
+Switch to clock mode
+.It C
+Switch to countdown mode (last used duration, 5 minutes by default)
+.It S
+Switch to stopwatch mode
+.It =
+Zoom in
+.It -
+Zoom out
+.It 0
+Zoom 100%
+.It F5
+Restart
+.It F11
+Fullscreen
+.El
+.Sh FILES
+.Pa /usr/bin/sowon ,
+.Pa /usr/share/applications/sowon.desktop
+.Sh AUTHOR
+.An Alexey Kutepov aka. rexim
+.Aq reximkut AT gmail DOT com
+.br
+Personal Windows/Linux edition maintained by Sherfiter at
+.Aq https://github.com/Sherfiter/sowon-personal-windows-verison
+.br
+Original source code and issue tracker at
+.Aq https://github.com/tsoding/sowon

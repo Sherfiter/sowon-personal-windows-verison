@@ -4,6 +4,10 @@
 #include "penger_walk_sheet.h"
 #endif
 
+#ifndef _WIN32
+#include "sowon_icon.h"
+#endif
+
 #include <math.h>
 #include <time.h>
 

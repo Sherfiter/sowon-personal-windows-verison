@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=sowon
+Name[zh_CN]=sowon 时钟
+GenericName=Timer
+GenericName[zh_CN]=计时器
+Comment=Hand-drawn jittery style clock, stopwatch and countdown
+Comment[zh_CN]=手绘抖动风格的时钟、秒表与倒计时
+Exec=sowon
+Icon=sowon
+Terminal=false
+Categories=Utility;Clock;
+Keywords=clock;stopwatch;countdown;
+Keywords[zh_CN]=时钟;秒表;倒计时;
+StartupNotify=true
+StartupWMClass=sowon

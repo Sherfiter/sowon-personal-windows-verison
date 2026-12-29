@@ -1,0 +1,25 @@
+Source: sowon-personal
+Section: utils
+Priority: optional
+Maintainer: Sherfiter <sherfiter@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               gcc,
+               make,
+               libx11-dev,
+               libxrandr-dev,
+               libgl-dev,
+               libglx-dev,
+               libxcursor-dev,
+               libxi-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/Sherfiter/sowon-personal-windows-verison
+
+Package: sowon-personal
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Hand-drawn jittery style clock, stopwatch and countdown
+ A desktop timer based on RGFW and OpenGL. It provides clock, stopwatch
+ and countdown modes with hand-drawn wiggling digits and a walking
+ penguin animation. Personal edition of tsoding/sowon with Linux
+ packaging and desktop integration.

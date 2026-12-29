@@ -1,0 +1,5 @@
+sowon-personal (0.1.0) unstable; urgency=medium
+
+  * Initial Linux release: Arch and Debian packaging, desktop entry and icons.
+
+ -- Sherfiter <sherfiter@users.noreply.github.com>  Tue, 29 Dec 2026 12:00:00 +0800

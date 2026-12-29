@@ -1,4 +1,7 @@
 #define _CRT_SECURE_NO_WARNINGS
+#ifndef _WIN32
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <assert.h>
 #include <stdio.h>
 #include <stdbool.h>
@@ -59,7 +62,7 @@ void RGFW_sleep(u64 ms) {
 u64 RGFW_getTimerFreq(void) { return 1000000000LLU; }
 u64 RGFW_getTimerValue(void) {
 	struct timespec ts;
-	clock_gettime(CLOCK_REALTIME, &ts);
+	clock_gettime(CLOCK_MONOTONIC, &ts);
     return (u64)ts.tv_sec * RGFW_getTimerFreq() + (u64)ts.tv_nsec;
 }
 
@@ -281,18 +284,20 @@ void render_penger_at(GLint penger_tex_unit, int window_width, int window_height
 #define IDM_CD_1H       1024
 #define IDM_PAUSE       1030
 
-/* ============ 渲染上下文: 让拖拽模态循环中也能持续渲染 ============ */
-#ifdef _WIN32
 /* 前向声明: 具体定义在下方 Win32 增强区块 */
 static HWND g_hwnd = NULL;
 static int  g_maximized = 0;
 static void get_btn_rect(int btn, RECT *wr, RECT *out);
 static int  pt_in_rect(POINT p, RECT *r);
-#endif
+#endif /* _WIN32 */
 
+/* ============ 渲染上下文: 让拖拽模态循环中也能持续渲染 ============ */
 static RGFW_window *g_rwin = NULL;
 static State       *g_pstate = NULL;
-static GLint        g_digits_tex = -1, g_white_tex = -1;
+static GLint        g_digits_tex = -1;
+#ifdef _WIN32
+static GLint        g_white_tex = -1;
+#endif
 #ifdef PENGER
 static GLint        g_penger_tex = -1;
 #endif
@@ -394,13 +399,15 @@ static void render_frame(void) {
                     }
                 }
             }
-            if (g_pstate->paused) {
-                set_texture_color_mod(PAUSE_COLOR_R/255.0f, PAUSE_COLOR_G/255.0f, PAUSE_COLOR_B/255.0f);
-            } else {
-                set_texture_color_mod(MAIN_COLOR_R/255.0f, MAIN_COLOR_G/255.0f, MAIN_COLOR_B/255.0f);
-            }
         }
-        #endif
+        #endif /* _WIN32 */
+
+        /* 暂停时数字变红: 所有平台共用 */
+        if (g_pstate->paused) {
+            set_texture_color_mod(PAUSE_COLOR_R/255.0f, PAUSE_COLOR_G/255.0f, PAUSE_COLOR_B/255.0f);
+        } else {
+            set_texture_color_mod(MAIN_COLOR_R/255.0f, MAIN_COLOR_G/255.0f, MAIN_COLOR_B/255.0f);
+        }
     }
 }
 
@@ -419,6 +426,8 @@ static void render_tick(void) {
     #endif
 }
 
+#ifdef _WIN32
+/* ================= 无边框窗口增强: 拖动/缩放/按钮/托盘 (Win32 实现) ================= */
 static WNDPROC g_orig_wndproc = NULL;
 static NOTIFYICONDATAW g_nid = {0};
 static int     g_in_tray = 0;       /* 1 = 已最小化到托盘 */
@@ -640,8 +649,15 @@ int main(int argc, char **argv)
     RGFW_setGlobalHints_OpenGL(hints);
 
     RGFW_rect win_rect = {0, 0, TEXT_WIDTH, TEXT_HEIGHT*2};
+#ifdef _WIN32
     RGFW_window* win = RGFW_createWindow("sowon (RGFW)", win_rect.x, win_rect.y, win_rect.w, win_rect.h, RGFW_windowOpenGL | RGFW_windowNoBorder);
-
+#else
+    /* Linux/macOS: 使用系统窗口装饰(可拖动/缩放), 并设置 X11 WM_CLASS 以匹配 .desktop 的 StartupWMClass */
+    RGFW_setClassName("sowon");
+    RGFW_setXInstName("sowon");
+    RGFW_window* win = RGFW_createWindow("sowon (RGFW)", win_rect.x, win_rect.y, win_rect.w, win_rect.h, RGFW_windowOpenGL);
+#endif
+    
     #ifdef _WIN32
     /* 挂载无边框拖动/缩放/托盘处理器 */
     g_hwnd = win->src.window;
@@ -662,6 +678,11 @@ int main(int argc, char **argv)
     #endif
 
     RGFW_window_makeCurrentContext_OpenGL(win);
+
+#ifndef _WIN32
+    /* 非 Windows 平台没有 exe 资源图标, 用打包的 PNG 设置窗口/任务栏图标 */
+    RGFW_window_setIcon(win, (u8*)sowon_icon_data, (i32)sowon_icon_width, (i32)sowon_icon_height, RGFW_formatRGBA8);
+#endif
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -754,9 +775,19 @@ int main(int argc, char **argv)
                 } break;
 
                 case RGFW_F11: {
-                    /* 用自绘无边框最大化, 不走 RGFW 全屏(会带回标题栏) */
+                    /* Windows: 用自绘无边框最大化, 不走 RGFW 全屏(会带回标题栏)
+                       其他平台: 使用 RGFW 自带全屏切换 */
                     #ifdef _WIN32
                     toggle_maximize(g_hwnd);
+                    #else
+                    {
+                        RGFW_windowFlags window_flags = RGFW_window_getFlags(win);
+                        if (window_flags & RGFW_windowFullscreen) {
+                            RGFW_window_setFlags(win, window_flags & (~RGFW_windowFullscreen));
+                        } else {
+                            RGFW_window_setFlags(win, window_flags | RGFW_windowFullscreen);
+                        }
+                    }
                     #endif
                 } break;
                 }
