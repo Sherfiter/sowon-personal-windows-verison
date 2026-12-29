@@ -73,6 +73,22 @@ sudo apt install ./dist/sowon-personal_0.1.0_amd64.deb
 
 也可以把仓库放到 Debian/Ubuntu 上用标准方式构建：`dpkg-buildpackage -us -uc -b`（需要 `debian/control` 里列出的 `Build-Depends`）。
 
+### 发布到 AUR（`sowon-personal-git`）
+
+`packaging/aur/sowon-personal-git/` 里是可直接提交到 AUR 的 VCS 打包文件（跟踪 GitHub `main` 分支）。前提是 Linux 相关提交已经推送到 GitHub 的 `main` 分支，并且你的 AUR 账号已添加 SSH 公钥。
+
+```bash
+cd /tmp
+git clone ssh://aur@aur.archlinux.org/sowon-personal-git.git
+cp "<仓库路径>"/packaging/aur/sowon-personal-git/{PKGBUILD,.SRCINFO} sowon-personal-git/
+cd sowon-personal-git
+git add PKGBUILD .SRCINFO
+git commit -m "Initial import"
+git push
+```
+
+之后其他 Arch 用户就可以用 `yay -S sowon-personal-git` 或 `paru -S sowon-personal-git` 安装。修改 PKGBUILD 后需要重新生成元数据：`makepkg --printsrcinfo > .SRCINFO`。
+
 ## 使用
 
 ### GUI 切换（日常推荐）
