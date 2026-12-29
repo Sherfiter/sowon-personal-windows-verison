@@ -17,8 +17,11 @@ intervals (1h23m54s). Clock starts it in clock mode, that displays
 the current time.
 .br
 On Windows the window is borderless, has custom title bar buttons and stays
-in the system tray when closed. On Linux and macOS a normal decorated window
-is used.
+in the system tray when closed. On Linux a normal decorated window is used
+and a tray icon (StatusNotifierItem, with XEmbed fallback) is provided when a
+tray host is available; closing the window then hides it to the tray, and the
+application quits directly when no tray host exists. On macOS a normal
+decorated window is used.
 .Sh OPTIONS
 .Bl -tag -width indent
 .It Fl p

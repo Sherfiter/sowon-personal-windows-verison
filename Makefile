@@ -2,12 +2,24 @@ UNAMEOS = $(shell uname)
 
 CFLAGS ?= -O2
 COMMON_CFLAGS = -Wall -Wextra -std=c99 -pedantic -Ithirdparty -Ibuild -DPENGER
-RGFW_CFLAGS   = $(COMMON_CFLAGS) $(CFLAGS)
 COMMON_LIBS   = -lm
+
+# Linux 托盘 (StatusNotifierItem + XEmbed 回退): 检测到 libayatana-appindicator 时启用
+TRAY_CFLAGS =
+TRAY_LIBS   =
+ifeq ($(UNAMEOS),Linux)
+TRAY_CFLAGS = $(shell pkg-config --cflags ayatana-appindicator3-0.1 2>/dev/null)
+TRAY_LIBS   = $(shell pkg-config --libs ayatana-appindicator3-0.1 2>/dev/null)
+ifneq ($(strip $(TRAY_LIBS)),)
+TRAY_CFLAGS += -DSOWON_TRAY -Wno-deprecated-declarations
+endif
+endif
+
+RGFW_CFLAGS = $(COMMON_CFLAGS) $(CFLAGS) $(TRAY_CFLAGS)
 ifeq ($(UNAMEOS),Darwin)
 RGFW_LIBS = $(COMMON_LIBS) -framework CoreVideo -framework Cocoa -framework OpenGL -framework IOKit
 else
-RGFW_LIBS = -lX11 -lXrandr -lGLX -lGL $(COMMON_LIBS)
+RGFW_LIBS = -lX11 -lXrandr -lGLX -lGL $(COMMON_LIBS) $(TRAY_LIBS)
 endif
 
 PREFIX  ?= /usr/local
@@ -20,7 +32,7 @@ ICON_HEADER = build/sowon_icon.h
 .PHONY: all
 all: sowon
 
-sowon: src/main.c src/common.c build/digits.h build/penger_walk_sheet.h $(ICON_HEADER)
+sowon: src/main.c src/common.c src/tray_linux.c build/digits.h build/penger_walk_sheet.h $(ICON_HEADER)
 	$(CC) $(RGFW_CFLAGS) -o sowon src/main.c $(LDFLAGS) $(RGFW_LIBS)
 
 build/digits.h: build/png2c ./assets/digits.png

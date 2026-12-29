@@ -26,7 +26,9 @@ gcc src\main.c resource.o -o sowon.exe -Isrc -Ithirdparty -Ibuild -DPENGER -lope
 
 ## 在 Linux 上使用与打包 (Arch / Debian)
 
-Linux 下使用系统自带的窗口装饰（可正常拖动、缩放、关闭），没有 Windows 版的自绘标题栏按钮和系统托盘；其余功能（手绘数字、企鹅动画、时钟/秒表/倒计时、快捷键 `T`/`C`/`S`、`F11` 全屏等）保持一致。
+Linux 下使用系统自带的窗口装饰（可正常拖动、缩放、关闭），没有 Windows 版的自绘标题栏按钮；其余功能（手绘数字、企鹅动画、时钟/秒表/倒计时、快捷键 `T`/`C`/`S`、`F11` 全屏等）保持一致。
+
+Linux 托盘通过 StatusNotifierItem (SNI) 实现，并在没有 SNI 宿主时回退到 XEmbed 托盘：KDE、XFCE 4.16+、Cinnamon、MATE、LXQt、Budgie、waybar 等桌面原生可用；GNOME 需要安装 `gnome-shell-extension-appindicator` 扩展（Ubuntu 默认已安装）。托盘可用时关闭窗口/`Alt+F4` 会隐藏到托盘并继续计时，左键切换显示/隐藏，右键菜单可切换模式、暂停或退出；在没有托盘宿主的环境（例如原版 GNOME）会保持普通窗口行为，关闭窗口直接退出。
 
 ### 下载安装（推荐）
 
@@ -59,13 +61,14 @@ sowon -p 10m     # 启动即暂停
 Arch 依赖：
 
 ```bash
-sudo pacman -S --needed base-devel libx11 libxrandr libglvnd mesa
+sudo pacman -S --needed base-devel pkgconf libx11 libxrandr libglvnd gtk3 libayatana-appindicator mesa
 ```
 
 Debian / Ubuntu 依赖：
 
 ```bash
-sudo apt install build-essential libx11-dev libxrandr-dev libgl-dev libglx-dev libxcursor-dev libxi-dev
+sudo apt install build-essential pkg-config libx11-dev libxrandr-dev libgl-dev libglx-dev \
+  libxcursor-dev libxi-dev libgtk-3-dev libayatana-appindicator3-dev
 ```
 
 ```bash
@@ -84,15 +87,15 @@ Arch 包（`.pkg.tar.zst`）：
 
 ```bash
 ./packaging/build-arch.sh
-sudo pacman -U dist/sowon-personal-0.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U dist/sowon-personal-0.1.1-1-x86_64.pkg.tar.zst
 ```
 
 Debian / Ubuntu 包（`.deb`）：
 
 ```bash
 ./packaging/build-deb.sh
-sudo apt install ./dist/sowon-personal_0.1.0_amd64.deb
-# 或： sudo dpkg -i dist/sowon-personal_0.1.0_amd64.deb
+sudo apt install ./dist/sowon-personal_0.1.1_amd64.deb
+# 或： sudo dpkg -i dist/sowon-personal_0.1.1_amd64.deb
 ```
 
 也可以把仓库放到 Debian/Ubuntu 上用标准方式构建：`dpkg-buildpackage -us -uc -b`（需要 `debian/control` 里列出的 `Build-Depends`）。

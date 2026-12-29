@@ -302,6 +302,9 @@ static GLint        g_white_tex = -1;
 static GLint        g_penger_tex = -1;
 #endif
 static uint64_t     g_last_render = 0;
+#ifndef _WIN32
+static int          g_window_hidden = 0;   /* Linux/macOS: 由托盘隐藏窗口时跳过渲染 */
+#endif
 
 /* ---------- 模式切换 (托盘菜单 / 快捷键共用) ---------- */
 static float g_last_cd_sec = 300.0f;   /* 上次倒计时长, 默认 5 分钟 */
@@ -419,6 +422,9 @@ static void render_tick(void) {
     g_last_render = now;
 
     state_update(g_pstate, dt);
+#ifndef _WIN32
+    if (g_window_hidden) return;  /* 隐藏到托盘时只更新计时状态, 不渲染 */
+#endif
     render_frame();
     RGFW_window_swapBuffers_OpenGL(g_rwin);
     #ifdef _WIN32
@@ -634,7 +640,21 @@ static LRESULT CALLBACK borderless_wndproc(HWND hWnd, UINT message, WPARAM wPara
     }
     return CallWindowProcW(g_orig_wndproc, hWnd, message, wParam, lParam);
 }
-#endif
+#else /* !_WIN32 */
+
+#ifdef SOWON_TRAY
+#include "tray_linux.c"
+#else
+/* 没有 libayatana-appindicator 时的空实现: 行为与普通窗口一致 */
+static int  tray_enabled(void) { return 0; }
+static void tray_init(void) {}
+static void tray_poll(void) {}
+static void tray_sync_state(void) {}
+static void tray_shutdown(void) {}
+static void tray_set_visible(int visible) { (void)visible; }
+#endif /* SOWON_TRAY */
+
+#endif /* _WIN32 */
 
 int main(int argc, char **argv)
 {
@@ -710,6 +730,9 @@ int main(int argc, char **argv)
     /* 加载纹理并绑定渲染上下文(供拖拽模态循环中的 WM_TIMER 使用) */
     g_rwin = win;
     g_pstate = &state;
+#ifndef _WIN32
+    tray_init();   /* 有托盘宿主时启用托盘; 没有则保持普通窗口行为 */
+#endif
     g_digits_tex = load_image_data_as_gl_texture(digits_data, digits_width, digits_height);
     #ifdef PENGER
     g_penger_tex = load_image_data_as_gl_texture(penger_data, penger_width, penger_height);
@@ -735,6 +758,15 @@ int main(int argc, char **argv)
         RGFW_event event = {0};
         while (RGFW_window_checkEvent(win, &event)) {
             switch (event.type) {
+#ifndef _WIN32
+            case RGFW_quit: {
+                if (tray_enabled()) {
+                    /* 有托盘: 关闭/Alt+F4 只隐藏窗口, 计时继续; 从托盘菜单退出 */
+                    RGFW_window_setShouldClose(win, RGFW_FALSE);
+                    tray_set_visible(0);
+                }
+            } break;
+#endif
             case RGFW_keyPressed: {
                 switch (event.key.value) {
                 case RGFW_space: {
@@ -805,6 +837,11 @@ int main(int argc, char **argv)
         }
         // INPUT END //////////////////////////////
 
+#ifndef _WIN32
+        tray_poll();        /* 处理托盘/菜单的 D-Bus、GTK 事件 */
+        tray_sync_state();  /* 键盘快捷键改状态后同步菜单勾选 */
+#endif
+
         // RENDER + UPDATE (统一入口; 拖拽模态循环中由 WM_TIMER 驱动)
         render_tick();
 
@@ -819,6 +856,8 @@ int main(int argc, char **argv)
 
     #ifdef _WIN32
     tray_remove();
+    #else
+    tray_shutdown();
     #endif
     RGFW_window_close(win);
 

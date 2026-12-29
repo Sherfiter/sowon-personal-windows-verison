@@ -1,3 +1,12 @@
+sowon-personal (0.1.1) unstable; urgency=medium
+
+  * Add Linux tray icon (StatusNotifierItem, with XEmbed fallback)
+    - tray menu: show/hide, mode, countdown presets, pause, quit
+    - close/Alt+F4 hides to tray when a tray host is available
+    - falls back to normal window behavior when no tray host exists
+
+ -- Sherfiter <sherfiter@users.noreply.github.com>  Tue, 29 Dec 2026 12:45:00 +0800
+
 sowon-personal (0.1.0) unstable; urgency=medium
 
   * Initial Linux release: Arch and Debian packaging, desktop entry and icons.

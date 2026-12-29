@@ -43,7 +43,7 @@ Version: $VERSION
 Architecture: $DEBARCH
 Maintainer: Sherfiter <sherfiter@users.noreply.github.com>
 Installed-Size: $INSTALLED_SIZE
-Depends: libc6, libx11-6, libxrandr2, libgl1, libglx0
+Depends: libc6, libx11-6, libxrandr2, libgl1, libglx0, libgtk-3-0, libayatana-appindicator3-1, libgdk-pixbuf-2.0-0, libglib2.0-0, libgio-2.0-0, libgobject-2.0-0
 Section: utils
 Priority: optional
 Homepage: https://github.com/Sherfiter/sowon-personal-windows-verison

@@ -1,15 +1,15 @@
 # Maintainer: Sherfiter <sherfiter@users.noreply.github.com>
 
 pkgname=sowon-personal
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Hand-drawn jittery style clock, stopwatch and countdown with penguin animation (personal edition)'
 arch=('x86_64')
 url='https://github.com/Sherfiter/sowon-personal-windows-verison'
 license=('MIT')
-depends=('glibc' 'libx11' 'libxrandr' 'libglvnd')
+depends=('glibc' 'libx11' 'libxrandr' 'libglvnd' 'gtk3' 'libayatana-appindicator')
 optdepends=('mesa: OpenGL driver (or another OpenGL implementation such as nvidia-utils)')
-makedepends=('gcc' 'make')
+makedepends=('gcc' 'make' 'pkgconf')
 provides=('sowon')
 conflicts=('sowon')
 source=()
